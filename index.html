@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>µLearn PEC - A New Chapter</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --mulearn-blue: #00A9E7;
+            --mulearn-purple: #8E44AD;
+            --light-bg-primary: #ffffff;
+            --light-bg-secondary: #f3f4f6;
+            --text-primary: #1f2937;
+            --text-secondary: #4b5563;
+        }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--light-bg-primary); color: var(--text-primary); overflow-x: hidden; }
+        
+        /* New Hero Background with illustration */
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 110%;
+            z-index: 0;
+            background-image: url('erasebg-transformed (1).png'), linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
+            background-position: center bottom, center;
+            background-repeat: no-repeat;
+            background-size: 85% auto, cover;
+        }
+        
+        @media (min-width: 768px) {
+            .hero-background {
+                background-size: 80% auto, cover;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .hero-background {
+                background-size: 70% auto, cover;
+            }
+        }
+
+        .hero-overlay { /* Kept for potential future use, but hidden */
+            display: none;
+        }
+
+        .content-wrapper { position: relative; z-index: 2; }
+        .content-section { padding: 6rem 1.5rem; }
+        
+        .content-section:nth-child(even) { background-color: var(--light-bg-secondary); }
+
+        .mulearn-gradient-text { background: linear-gradient(90deg, var(--mulearn-blue), var(--mulearn-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-fill-color: transparent; }
+        .mulearn-gradient-bg { background: linear-gradient(90deg, var(--mulearn-blue), var(--mulearn-purple)); }
+        .mulearn-gradient-bg-hover { background-size: 200% auto; transition: background-position 0.5s ease; }
+        .mulearn-gradient-bg-hover:hover { background-position: right center; }
+        
+        .top-nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 100; background: transparent; border-bottom: 1px solid transparent; transition: all 0.4s ease-out; }
+        .top-nav.nav-scrolled { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-bottom-color: rgba(0, 0, 0, 0.1); }
+        #nav-links a:not(.cta-button) { position: relative; color: var(--text-secondary); font-weight: 500; transition: color 0.3s; }
+        #nav-links a:not(.cta-button):hover, #nav-links a:not(.cta-button).active { color: var(--text-primary); }
+        #nav-links a:not(.cta-button)::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, var(--mulearn-blue), var(--mulearn-purple));
+            transition: width 0.3s ease-out;
+        }
+        #nav-links a:not(.cta-button):hover::after, #nav-links a:not(.cta-button).active::after { width: 100%; }
+        
+        #mobile-menu { background-color: var(--light-bg-primary); transition: opacity 0.3s ease-in-out; }
+        .mobile-menu-hidden { opacity: 0; pointer-events: none; }
+
+        .cta-button { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .cta-button:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(0, 169, 231, 0.6); }
+        
+        /* Carousel Styling */
+        #team-carousel { scroll-snap-type: x mandatory; -ms-overflow-style: none; scrollbar-width: none; }
+        #team-carousel::-webkit-scrollbar { display: none; }
+        #team-carousel .team-card { flex: 0 0 100%; scroll-snap-align: center; }
+        @media (min-width: 640px) { #team-carousel .team-card { flex-basis: 50%; } }
+        @media (min-width: 1024px) { #team-carousel .team-card { flex-basis: 33.33%; } }
+        @media (min-width: 1280px) { #team-carousel .team-card { flex-basis: 25%; } }
+        
+        .team-card { 
+            background-color: var(--light-bg-primary); 
+            border-radius: 1rem; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease; 
+            overflow: hidden; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .team-card:hover { 
+            transform: translateY(-10px); 
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1); 
+        }
+        .team-card-image { height: 300px; filter: grayscale(50%); transition: filter 0.3s ease; }
+        .team-card:hover .team-card-image { filter: grayscale(0%); }
+
+        .team-social-links a { color: var(--text-secondary); transition: color 0.2s, transform 0.2s; }
+        .team-social-links a:hover { color: var(--mulearn-blue); transform: scale(1.2); }
+
+        /* Leaderboard Styling */
+        .leaderboard-list li { 
+            background-color: var(--light-bg-primary); 
+            padding: 1.25rem; 
+            border-radius: 0.75rem; 
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .leaderboard-list li:hover { 
+            background-color: #f9fafb; 
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        /* Feature Card Styling */
+        .feature-card {
+            background: var(--light-bg-primary);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 169, 231, 0.15);
+        }
+        .feature-icon { 
+            width: 70px; 
+            height: 70px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border-radius: 50%; 
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        .footer-social-links a { color: var(--text-secondary); transition: color 0.2s, transform 0.2s; }
+        .footer-social-links a:hover { color: var(--text-primary); transform: scale(1.1); }
+
+        #scroll-to-top { position: fixed; bottom: 2rem; right: 2rem; width: 50px; height: 50px; font-size: 1.5rem; background-color: rgba(255, 255, 255, 0.8); border: 1px solid rgba(0, 0, 0, 0.1); backdrop-filter: blur(10px); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-primary); z-index: 100; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s, transform 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        #scroll-to-top.visible { opacity: 1; visibility: visible; }
+        #scroll-to-top:hover { background-color: var(--mulearn-blue); color: white; transform: scale(1.1); }
+        
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0px); }
+    </style>
+</head>
+<body class="bg-light-bg-primary text-gray-800">
+    
+    <nav class="top-nav">
+        <div class="container mx-auto px-6 flex justify-between items-center h-20">
+            <a href="index.html" class="text-2xl font-bold mulearn-gradient-text z-50">µLearn PEC</a>
+            
+            <div id="nav-links" class="hidden md:flex items-center space-x-8">
+                <a href="#about" title="About">About</a>
+                <a href="#history" title="History">Our History</a>
+                <a href="#events" title="Events">Events</a>
+                <a href="#team" title="Team">Team</a>
+                <a href="#leaderboard" title="Leaderboard">Leaderboard</a>
+                <a href="gallery.html" title="Gallery">Gallery</a>
+                <a href="#join" title="Join" class="ml-4 mulearn-gradient-bg mulearn-gradient-bg-hover text-white font-bold py-2 px-5 rounded-full cta-button">Join Us</a>
+            </div>
+
+            <button id="menu-btn" class="md:hidden z-50">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="fixed inset-0 bg-light-bg-primary z-40 flex-col items-center justify-center text-center mobile-menu-hidden hidden">
+            <a href="#about" class="text-2xl py-4">About</a>
+            <a href="#history" class="text-2xl py-4">Our History</a>
+            <a href="#events" class="text-2xl py-4">Events</a>
+            <a href="#team" class="text-2xl py-4">Team</a>
+            <a href="#leaderboard" class="text-2xl py-4">Leaderboard</a>
+            <a href="gallery.html" class="text-2xl py-4">Gallery</a>
+            <a href="#join" class="mt-8 mulearn-gradient-bg text-white font-bold py-3 px-8 rounded-full text-xl cta-button">Join Us</a>
+        </div>
+    </nav>
+    
+    <div class="content-wrapper">
+        <header id="home" class="relative min-h-screen flex items-start justify-center text-center overflow-hidden">
+            <div class="hero-background"></div>
+            <div class="hero-overlay"></div>
+            <div class="relative z-10 px-6 reveal pt-32 md:pt-40">
+                <h1 class="text-5xl md:text-7xl font-bold text-gray-900 mb-4 leading-tight">
+                    A New Chapter in <br> <span class="mulearn-gradient-text">Peer-to-Peer Learning</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mt-6 mb-8">
+                    Join a vibrant community of passionate learners at PEC, dedicated to skill development, innovation, and collaboration.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                    <a href="https://mulearn.org" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto mulearn-gradient-bg mulearn-gradient-bg-hover text-white font-bold py-3 px-8 rounded-full cta-button">Become a Member</a>
+                </div>
+            </div>
+        </header>
+
+        <section id="about" class="content-section">
+            <div class="container mx-auto px-6 text-center reveal">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">What is µLearn?</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">µLearn is a culture of learning, by the students, for the students. We are a community of passionate learners who believe in the power of peer-to-peer education, bridging the gap between academia and the modern tech industry.</p>
+                
+                <div class="grid md:grid-cols-3 gap-8 text-center md:text-left mt-16">
+                    <div class="feature-card reveal">
+                        <div class="feature-icon mulearn-gradient-bg mx-auto md:mx-0">
+                            <i class="fas fa-stream text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">Structured Learning</h3>
+                        <p class="text-gray-600">Follow curated skill paths in domains like AI/ML, Cybersecurity, and Web Development to gain industry-relevant expertise.</p>
+                    </div>
+                    <div class="feature-card reveal" style="transition-delay: 200ms;">
+                        <div class="feature-icon mulearn-gradient-bg mx-auto md:mx-0">
+                            <i class="fas fa-trophy text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">Gamified Progress</h3>
+                        <p class="text-gray-600">Earn Karma points for your learning activities, climb the leaderboards, and get recognized for your skills and contributions.</p>
+                    </div>
+                     <div class="feature-card reveal" style="transition-delay: 400ms;">
+                        <div class="feature-icon mulearn-gradient-bg mx-auto md:mx-0">
+                            <i class="fas fa-users text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">Real-world Experience</h3>
+                        <p class="text-gray-600">Collaborate on projects, participate in hackathons, and connect with industry mentors to build a strong professional portfolio.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="history" class="content-section bg-light-bg-secondary">
+            <div class="container mx-auto px-6 reveal">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="text-left order-2 md:order-1">
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Our Journey So Far</h2>
+                        <p class="text-gray-600 mb-4">MuLearn at PEC was launched in 2022 under the visionary leadership of Abel Mathew Simon, with Sreesh P.S serving as the dedicated faculty enabler. What began as a small initiative quickly grew into a thriving ecosystem of consistent learning, collaboration, and innovation.</p>
+                        <p class="text-gray-600 mb-4">These pioneers laid a strong foundation that empowered students to take ownership of their skills and push beyond academic boundaries. Over the years, µLearners at PEC have achieved remarkable milestones—rising as leaders, creators, and changemakers across domains like tech, design, and communication.</p>
+                        <p class="text-gray-600">Today, with over <span class="font-bold mulearn-gradient-text">700K+ Karma earned</span>, the community stands as a testament to the power of peer-driven learning and relentless consistency. µLearn PEC isn’t just a chapter—it’s a movement that continues to grow stronger, inspiring every learner to lead with skill and purpose.</p>
+                    </div>
+                    <div class="order-1 md:order-2">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=2071" alt="Students collaborating on a project" class="rounded-xl shadow-lg w-full h-auto" onerror="this.src='https://placehold.co/600x400/f3f4f6/1f2937?text=Our+History';">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="events" class="content-section">
+            <div class="container mx-auto px-6 text-center reveal">
+                 <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-12">Upcoming Events</h2>
+                 <div id="upcoming-event-preview" class="max-w-4xl mx-auto bg-white p-2 md:p-4 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl">
+                     <p class="text-gray-500 p-8">Loading latest event...</p>
+                 </div>
+            </div>
+        </section>
+
+        <section id="team" class="content-section bg-light-bg-secondary">
+            <div class="container mx-auto px-6 text-center reveal">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">The Driving Force</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-12">Meet the dedicated team behind µLearn PEC.</p>
+                <div class="relative">
+                    <div id="team-carousel" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth p-2 -mx-2">
+                         <p class="text-gray-500 w-full text-center">Loading team members...</p>
+                    </div>
+                    <button id="prev-btn" class="absolute top-1/2 left-0 -translate-y-1/2 bg-white/50 backdrop-blur-sm p-3 rounded-full z-10 transition-all hover:bg-white/80 hover:scale-110 shadow-md"><i class="fas fa-chevron-left"></i></button>
+                    <button id="next-btn" class="absolute top-1/2 right-0 -translate-y-1/2 bg-white/50 backdrop-blur-sm p-3 rounded-full z-10 transition-all hover:bg-white/80 hover:scale-110 shadow-md"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </section>
+        
+        <section id="leaderboard" class="content-section">
+            <div class="container mx-auto px-6 text-center reveal">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-12">µLearn Leaderboard</h2>
+                <div class="grid md:grid-cols-2 gap-12 text-left">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6 text-[var(--mulearn-blue)] text-center md:text-left">Top Colleges</h3>
+                        <ul id="college-leaderboard-list" class="space-y-4 leaderboard-list"><p class="text-gray-500">Loading rankings...</p></ul>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6 text-[var(--mulearn-purple)] text-center md:text-left">Top Students @ PEC</h3>
+                         <ul id="student-leaderboard-list" class="space-y-4 leaderboard-list"><p class="text-gray-500">Loading rankings...</p></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="join" class="content-section bg-light-bg-secondary">
+            <div class="container mx-auto px-6 text-center reveal">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Become a Part of Our Community</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-8">Your journey starts here. Connect with us, start learning, and climb the leaderboards.</p>
+                <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                    <a href="YOUR_DISCORD_INVITE_LINK" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto mulearn-gradient-bg mulearn-gradient-bg-hover text-white font-bold py-4 px-10 rounded-full cta-button">Join our Discord Server</a>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-12 border-t border-gray-200">
+            <div class="container mx-auto px-6 text-center text-gray-500">
+                <div class="flex justify-center space-x-6 mb-6 footer-social-links">
+                    <a href="YOUR_INSTAGRAM_URL" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram text-2xl"></i></a>
+                    <a href="YOUR_LINKEDIN_URL" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin text-2xl"></i></a>
+                </div>
+                <p>&copy; 2025 µLearn PEC. All Rights Reserved.</p>
+            </div>
+        </footer>
+    </div>
+    
+    <a href="#home" id="scroll-to-top" aria-label="Scroll to top"><i class="fas fa-arrow-up"></i></a>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Mobile Menu ---
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuLinks = mobileMenu.querySelectorAll('a');
+            
+            menuBtn.addEventListener('click', () => {
+                const isOpen = !mobileMenu.classList.contains('mobile-menu-hidden');
+                if (isOpen) {
+                    mobileMenu.classList.add('mobile-menu-hidden');
+                    setTimeout(() => mobileMenu.classList.add('hidden'), 300);
+                    menuBtn.innerHTML = '<i class="fas fa-bars text-2xl"></i>';
+                } else {
+                    mobileMenu.classList.remove('hidden');
+                    setTimeout(() => mobileMenu.classList.remove('mobile-menu-hidden'), 10);
+                    menuBtn.innerHTML = '<i class="fas fa-times text-2xl"></i>';
+                }
+            });
+            
+            menuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                     mobileMenu.classList.add('mobile-menu-hidden');
+                     setTimeout(() => mobileMenu.classList.add('hidden'), 300);
+                     menuBtn.innerHTML = '<i class="fas fa-bars text-2xl"></i>';
+                });
+            });
+
+            // --- Team Carousel ---
+            const carousel = document.getElementById('team-carousel');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            if (carousel && prevBtn && nextBtn) {
+                const scrollAmount = () => carousel.querySelector('.team-card').offsetWidth;
+                prevBtn.addEventListener('click', () => { carousel.scrollBy({ left: -scrollAmount(), behavior: 'smooth' }); });
+                nextBtn.addEventListener('click', () => { carousel.scrollBy({ left: scrollAmount(), behavior: 'smooth' }); });
+            }
+
+            // --- Navbar Effects ---
+            const nav = document.querySelector('.top-nav');
+            window.addEventListener('scroll', () => {
+                nav.classList.toggle('nav-scrolled', window.scrollY > 50);
+            });
+
+            const sections = document.querySelectorAll('section[id], header[id]');
+            const sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        const navLinks = document.querySelectorAll('#nav-links a:not(.cta-button)');
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: '-40% 0px -60% 0px' });
+            sections.forEach(section => sectionObserver.observe(section));
+
+            // --- Scroll to Top ---
+            const scrollToTopBtn = document.getElementById('scroll-to-top');
+            window.addEventListener('scroll', () => {
+                scrollToTopBtn.classList.toggle('visible', window.scrollY > 400);
+            });
+
+            // --- Scroll Reveal ---
+            const revealElements = document.querySelectorAll('.reveal');
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            revealElements.forEach(el => revealObserver.observe(el));
+            
+            // --- Universal CSV Parser ---
+            function parseCSV(text) {
+                if (!text || text.trim() === "") return [];
+                const lines = text.trim().split('\n');
+                const headers = lines[0].split(',').map(h => h.trim());
+                return lines.slice(1).map(line => {
+                    const values = line.split(',').map(v => v.trim());
+                    return headers.reduce((obj, header, index) => {
+                        obj[header] = values[index];
+                        return obj;
+                    }, {});
+                });
+            }
+            
+            // --- DYNAMIC TEAM DATA ---
+            async function fetchTeamData() {
+                const teamSheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSXrdLTcZ3cjosanspjqo7YOpjVaQFQE6lpa9UrIN05qjoK7nYB_0txeBaS711RrYm2LEpasED57eC9/pub?gid=1479211553&single=true&output=csv'; 
+                const teamCarousel = document.getElementById('team-carousel');
+                if (!teamCarousel) return;
+
+                try {
+                    const response = await fetch(teamSheetUrl);
+                    if (!response.ok) throw new Error('Network response not ok.');
+                    const csvText = await response.text();
+                    const data = parseCSV(csvText);
+                    teamCarousel.innerHTML = ''; 
+
+                    if (data.length > 0) {
+                        data.forEach(member => {
+                            const linkedinLink = member.LinkedInURL ? `<a href="${member.LinkedInURL}" target="_blank" rel="noopener noreferrer" class="p-2"><i class="fab fa-linkedin text-xl"></i></a>` : '';
+                            const githubLink = member.GitHubURL ? `<a href="${member.GitHubURL}" target="_blank" rel="noopener noreferrer" class="p-2"><i class="fab fa-github text-xl"></i></a>` : '';
+                            const defaultImage = `https://i.pravatar.cc/400?u=${member.Name.replace(/\s/g, '')}`;
+                            const cardHTML = `
+                                <div class="team-card text-center p-2 mx-2">
+                                    <div class="relative overflow-hidden rounded-lg">
+                                        <img src="${member.ImageURL || defaultImage}" alt="${member.Name}" class="w-full team-card-image object-cover">
+                                    </div>
+                                    <div class="p-4">
+                                        <h4 class="text-xl font-bold text-gray-900">${member.Name || 'Team Member'}</h4>
+                                        <p class="text-[var(--mulearn-blue)] mt-1 font-semibold">${member.Role || 'Member'}</p>
+                                        <div class="mt-4 flex justify-center space-x-2 team-social-links">
+                                            ${linkedinLink}
+                                            ${githubLink}
+                                        </div>
+                                    </div>
+                                </div>`;
+                            teamCarousel.innerHTML += cardHTML;
+                        });
+                    } else {
+                        teamCarousel.innerHTML = '<p class="text-gray-500 w-full text-center">Team details are not available.</p>';
+                    }
+                } catch (error) {
+                    console.error('Error fetching team data:', error);
+                    teamCarousel.innerHTML = '<p class="text-red-500 w-full text-center">Could not load team information.</p>';
+                }
+            }
+
+            // --- DYNAMIC LEADERBOARD DATA ---
+            async function fetchLeaderboardData() {
+                const collegeSheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTq9t_J7J4JEnw3p2sk_m-R-5Ze1-Lq2St12A01iXo_g234c-1vQ.../pub?output=csv'; // Replace placeholder
+                const studentSheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ.../pub?gid=...&output=csv'; // Replace placeholder
+                const collegeList = document.getElementById('college-leaderboard-list');
+                const studentList = document.getElementById('student-leaderboard-list');
+                try {
+                    // Mock Data as URLs are placeholders
+                    const collegeData = [
+                        { College: 'Panimalar Engineering College', Karma: 150000 },
+                        { College: 'Another Great College', Karma: 125000 },
+                        { College: 'Tech University', Karma: 110000 },
+                        { College: 'Institute of Innovation', Karma: 98000 },
+                        { College: 'Science College', Karma: 85000 }
+                    ];
+                     collegeList.innerHTML = '';
+                    collegeData.forEach((row, index) => {
+                        const li = document.createElement('li');
+                        li.className = 'flex justify-between items-center';
+                        li.innerHTML = `<span class="font-bold text-lg"><span class="text-gray-400 w-8 inline-block text-center mr-2">${index + 1}</span> ${row.College}</span><span class="font-semibold text-[var(--mulearn-blue)]">${row.Karma.toLocaleString()} Karma</span>`;
+                        collegeList.appendChild(li);
+                    });
+                } catch (error) {
+                    console.error('Error fetching college leaderboard:', error);
+                    collegeList.innerHTML = '<p class="text-gray-500">Failed to load rankings.</p>';
+                }
+                try {
+                    // Mock Data
+                    const studentData = [
+                         { Name: 'Adithyan', Karma: 5200 },
+                         { Name: 'Pooja', Karma: 4800 },
+                         { Name: 'Rohan', Karma: 4500 },
+                         { Name: 'Priya', Karma: 4200 },
+                         { Name: 'Vikram', Karma: 3900 }
+                    ];
+                    studentList.innerHTML = '';
+                     studentData.forEach((row, index) => {
+                         const li = document.createElement('li');
+                         li.className = 'flex justify-between items-center';
+                         li.innerHTML = `<span class="font-bold text-lg"><span class="text-gray-400 w-8 inline-block text-center mr-2">${index + 1}</span> ${row.Name}</span><span class="font-semibold text-[var(--mulearn-purple)]">${row.Karma.toLocaleString()} Karma</span>`;
+                         studentList.appendChild(li);
+                     });
+                } catch (error) {
+                    console.error('Error fetching student leaderboard:', error);
+                    studentList.innerHTML = '<p class="text-gray-500">Failed to load rankings.</p>';
+                }
+            }
+            
+            // --- DYNAMIC EVENTS PREVIEW ---
+            async function fetchEventsData() {
+                const eventsSheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSRMYSel_tc_qvK9lrxF9gI7oiCSvA2JhnBDgDIY558dfWkM4pGLayC28nLLzrEnzZwuJn9lb2lRwW2/pub?output=csv'; 
+                const eventPreviewContainer = document.getElementById('upcoming-event-preview');
+                if (!eventPreviewContainer) return;
+                try {
+                    const response = await fetch(eventsSheetUrl);
+                    if (!response.ok) throw new Error('Network response not ok.');
+                    const csvText = await response.text();
+                    const data = parseCSV(csvText);
+                    if (data.length > 0) {
+                        const nextEvent = data[0];
+                        const defaultImage = `https://placehold.co/600x400/f3f4f6/1f2937?text=${encodeURIComponent(nextEvent.Title || 'Event')}`;
+                        eventPreviewContainer.innerHTML = `
+                            <div class="flex flex-col md:flex-row items-center text-left">
+                                <img src="${nextEvent.ImageURL || defaultImage}" alt="${nextEvent.Title || 'Event'}" class="w-full md:w-1/3 h-64 md:h-auto object-cover rounded-xl md:rounded-l-2xl md:rounded-r-none">
+                                <div class="p-6 md:p-8">
+                                    <p class="text-sm font-bold text-[var(--mulearn-blue)]">${nextEvent.Date || 'TBA'}</p>
+                                    <h3 class="text-2xl font-bold text-gray-900 mt-2">${nextEvent.Title || 'New Event!'}</h3>
+                                    <p class="text-gray-600 mt-2">${nextEvent.Description || 'More details coming soon.'}</p>
+                                    <a href="events.html" class="mt-6 inline-block text-white font-bold py-3 px-6 rounded-full cta-button mulearn-gradient-bg mulearn-gradient-bg-hover">View All Events</a>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        eventPreviewContainer.innerHTML = '<p class="text-gray-500 p-8">No upcoming events at the moment. Stay tuned!</p>';
+                    }
+                } catch (error) {
+                    console.error('Error fetching event data:', error);
+                    eventPreviewContainer.innerHTML = '<p class="text-gray-500 p-8">Could not load event information.</p>';
+                }
+            }
+
+            // --- INITIATE ALL DYNAMIC CONTENT ---
+            fetchTeamData();
+            fetchLeaderboardData();
+            fetchEventsData();
+        });
+    </script>
+</body>
+</html>
+

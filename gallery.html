@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - µLearn PEC</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --mulearn-blue: #00A9E7;
+            --mulearn-purple: #8E44AD;
+            --dark-bg-primary: #0a0f1f;
+            --dark-bg-secondary: #111827;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--dark-bg-primary); color: #e5e7eb; }
+        
+        .mulearn-gradient-text { background: linear-gradient(90deg, var(--mulearn-blue), var(--mulearn-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-fill-color: transparent; }
+        .mulearn-gradient-bg { background: linear-gradient(90deg, var(--mulearn-blue), var(--mulearn-purple)); }
+
+        .top-nav { /* ... Same nav styles as index.html ... */ }
+        .cta-button { /* ... Same button styles as index.html ... */ }
+        
+        /* Gallery Styles */
+        .gallery-tab { background-color: var(--dark-bg-secondary); padding: 0.5rem 1.5rem; border-radius: 99px; cursor: pointer; transition: all 0.3s; border: 1px solid transparent; }
+        .gallery-tab.active, .gallery-tab:hover { background-color: var(--mulearn-blue); color: white; }
+        
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .gallery-item { border-radius: 1rem; overflow: hidden; position: relative; box-shadow: 0 10px 20px rgba(0,0,0,0.2); transition: transform 0.3s; }
+        .gallery-item:hover { transform: scale(1.03); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            padding: 2rem 1rem 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+        .gallery-item:hover .gallery-caption {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .gallery-pane { display: none; }
+        .gallery-pane.active { display: block; }
+    </style>
+</head>
+<body>
+    <nav class="top-nav nav-scrolled"> <div class="container mx-auto px-6 flex justify-between items-center h-20">
+            <a href="index.html" class="text-2xl font-bold mulearn-gradient-text">µLearn PEC</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html#about">About</a>
+                <a href="gallery.html">Gallery</a>
+                <a href="events.html">Events</a>
+                <a href="index.html#team">Team</a>
+                <a href="index.html#leaderboard">Leaderboard</a>
+                <a href="index.html#join" class="ml-4 mulearn-gradient-bg text-white font-bold py-2 px-5 rounded-full cta-button">Join Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-32">
+        <h1 class="text-5xl font-bold text-center mb-4 mulearn-gradient-text">Event Gallery</h1>
+        <p class="text-center text-gray-400 max-w-2xl mx-auto mb-12">A glimpse into the moments we've shared and the knowledge we've gained.</p>
+        
+        <div id="gallery-tabs" class="flex justify-center flex-wrap gap-4 mb-12">
+            <p class="text-gray-400">Loading years...</p>
+        </div>
+
+        <div id="gallery-content">
+            <p class="text-center text-gray-400">Loading gallery...</p>
+        </div>
+    </div>
+    
+    <footer class="py-12 border-t border-gray-800">
+        <div class="container mx-auto px-6 text-center text-gray-500"><p>&copy; 2025 µLearn PEC. All Rights Reserved.</p></div>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            function parseCSV(text) {
+                if (!text) return [];
+                const lines = text.trim().split('\n');
+                const headers = lines[0].split(',').map(h => h.trim());
+                return lines.slice(1).map(line => {
+                    const values = line.split(',').map(v => v.trim());
+                    return headers.reduce((obj, header, index) => {
+                        obj[header] = values[index];
+                        return obj;
+                    }, {});
+                });
+            }
+
+            async function buildGallery() {
+                // !!! IMPORTANT: REPLACE WITH YOUR GALLERY GOOGLE SHEET URL !!!
+                const gallerySheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRkJ_-ZLoY3ld7YJBKByyE-wmB6UFp-2B4j3c5rJEWQdhOKLPWvo0HHOu4Qju6Z-hi_HlJjtHasvoxy/pub?output=csv'; // Replace with your Gallery CSV URL
+                
+                const tabsContainer = document.getElementById('gallery-tabs');
+                const contentContainer = document.getElementById('gallery-content');
+
+                try {
+                    const response = await fetch(gallerySheetUrl);
+                    if (!response.ok) throw new Error('Network response not ok.');
+
+                    const csvText = await response.text();
+                    const data = parseCSV(csvText);
+
+                    if (data.length === 0) {
+                        tabsContainer.innerHTML = '';
+                        contentContainer.innerHTML = '<p class="text-center text-gray-400">The gallery is empty. Add photos to the Google Sheet to see them here.</p>';
+                        return;
+                    }
+                    
+                    // Group photos by year
+                    const photosByYear = data.reduce((acc, photo) => {
+                        const year = photo.Year || 'Misc';
+                        if (!acc[year]) {
+                            acc[year] = [];
+                        }
+                        acc[year].push(photo);
+                        return acc;
+                    }, {});
+
+                    const years = Object.keys(photosByYear).sort((a, b) => b - a); // Sort years descending
+
+                    // Build HTML for tabs and content panes
+                    let tabsHTML = '';
+                    let contentHTML = '';
+
+                    years.forEach((year, index) => {
+                        const isActive = index === 0 ? 'active' : '';
+                        tabsHTML += `<button class="gallery-tab ${isActive}" data-year="${year}">${year}</button>`;
+                        
+                        let photosHTML = photosByYear[year].map(photo => `
+                            <div class="gallery-item">
+                                <img src="${photo.ImageURL}" alt="${photo.Caption || 'Event photo'}">
+                                <div class="gallery-caption">${photo.Caption || ''}</div>
+                            </div>
+                        `).join('');
+                        
+                        contentHTML += `<div id="gallery-${year}" class="gallery-pane ${isActive}"><div class="gallery-grid">${photosHTML}</div></div>`;
+                    });
+
+                    tabsContainer.innerHTML = tabsHTML;
+                    contentContainer.innerHTML = contentHTML;
+                    
+                    // Add event listeners to the new tabs
+                    const tabs = document.querySelectorAll('.gallery-tab');
+                    const panes = document.querySelectorAll('.gallery-pane');
+
+                    tabs.forEach(tab => {
+                        tab.addEventListener('click', () => {
+                            tabs.forEach(t => t.classList.remove('active'));
+                            panes.forEach(p => p.classList.remove('active'));
+                            
+                            tab.classList.add('active');
+                            const year = tab.dataset.year;
+                            document.getElementById(`gallery-${year}`).classList.add('active');
+                        });
+                    });
+
+                } catch (error) {
+                    console.error("Error building gallery:", error);
+                    contentContainer.innerHTML = '<p class="text-center text-red-400">Failed to load the gallery. Please check the Google Sheet URL and format.</p>';
+                }
+            }
+
+            buildGallery();
+        });
+    </script>
+</body>
+</html>

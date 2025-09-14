@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Events - µLearn PEC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { /* All styles are the same as index.html */ }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; background-color: #0a0f1f; color: #e5e7eb; }
+        .event-card { background-color: #111827; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.3s; }
+        .event-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container mx-auto px-6 flex justify-between items-center h-20">
+            <a href="index.html" class="text-2xl font-bold" style="background: linear-gradient(90deg, #00A9E7, #8E44AD);-webkit-background-clip: text;-webkit-text-fill-color: transparent;">µLearn PEC</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html#about">About</a>
+                <a href="gallery.html">Gallery</a>
+                <a href="events.html">Events</a>
+                <a href="index.html#team">Team</a>
+                <a href="index.html#leaderboard">Leaderboard</a>
+                <a href="index.html#join" class="ml-4 font-bold py-2 px-5 rounded-full" style="background: linear-gradient(90deg, #00A9E7, #8E44AD);">Join Us</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mx-auto px-6 py-24">
+        <h1 class="text-5xl font-bold text-center mb-4" style="background: linear-gradient(90deg, #00A9E7, #8E44AD);-webkit-background-clip: text;-webkit-text-fill-color: transparent;">Upcoming Events</h1>
+        <p class="text-center text-gray-400 max-w-2xl mx-auto mb-12">Learn, build, and innovate with the community.</p>
+
+        <div class="space-y-8 max-w-4xl mx-auto">
+            <div class="event-card p-8">
+                <p class="text-sm font-bold text-[#00A9E7]">OCT 26, 2025 - 10:00 AM</p>
+                <h3 class="text-3xl font-bold text-white mt-2">InnovatePEC Hackathon</h3>
+                <p class="text-gray-400 mt-3">Join us for 24 hours of non-stop coding, collaboration, and creation. Build innovative solutions and win exciting prizes. Open to all departments.</p>
+                <button class="mt-6 font-bold py-3 px-6 rounded-full" style="background: linear-gradient(90deg, #00A9E7, #8E44AD);">Register Now</button>
+            </div>
+            <div class="event-card p-8">
+                <p class="text-sm font-bold text-[#00A9E7]">NOV 15, 2025 - 04:00 PM</p>
+                <h3 class="text-3xl font-bold text-white mt-2">Fireside Chat with Alumni</h3>
+                <p class="text-gray-400 mt-3">Gain invaluable insights from industry leaders and successful alumni who started right here at PEC. An interactive Q&A session will follow.</p>
+                <button class="mt-6 font-bold py-3 px-6 rounded-full bg-gray-700 cursor-not-allowed">Registration Opens Soon</button>
+            </div>
+        </div>
+    </div>
+    
+    </body>
+</html>
